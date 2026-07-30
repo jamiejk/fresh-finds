@@ -1,0 +1,28 @@
+# Permanent home on Render (free web service).
+# Dashboard: New → Blueprint → connect this repo
+# Or: New → Web Service → connect repo, use settings below.
+#
+# After first deploy, set:
+#   PUBLIC_BASE_URL = https://<your-service>.onrender.com
+# Then open that URL /configure → Install in Stremio.
+
+services:
+  - type: web
+    name: fresh-finds
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install --production
+    startCommand: npm start
+    healthCheckPath: /manifest.json
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: USE_HTTPS
+        value: "false"
+      - key: TMDB_API_KEY
+        sync: false
+      - key: OMDB_API_KEY
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false

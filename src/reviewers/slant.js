@@ -1,0 +1,120 @@
+'use strict';
+
+/**
+ * Slant Magazine — film (+ optional TV) reviews, typically x/4 stars.
+ */
+
+const { resolveImdbId, sleep, mergeReview, gotoResilient } = require('./common');
+const { parseSlantStars, starsOutOf4 } = require('../score-normalize');
+
+const FILM_CAT = 'https://www.slantmagazine.com/category/film/';
+const TV_CAT = 'https://www.slantmagazine.com/category/tv/';
+const MAX = Number(process.env.SLANT_MAX || 40);
+
+async function collectFromCategory(page, catUrl, max) {
+    await gotoResilient(page, catUrl);
+
+    return page.evaluate((limit) => {
+        const out = [];
+        const seen = new Set();
+        for (const a of document.querySelectorAll('a[href*="/film/"], a[href*="/tv/"]')) {
+            const href = (a.href || '').split('?')[0];
+            if (!/slantmagazine\.com\/(film|tv)\/[a-z0-9-]+/i.test(href)) continue;
+            if (/\/category\//.test(href)) continue;
+            if (seen.has(href)) continue;
+            seen.add(href);
+            out.push(href);
+            if (out.length >= limit) break;
+        }
+        return out;
+    }, max);
+}
+
+async function scrapeReview(page, url) {
+    await gotoResilient(page, url, { waitMs: 1000 });
+
+    return page.evaluate(() => {
+        const h1 = document.querySelector('h1')?.textContent?.trim() || '';
+        // "'Title' Review: …" → Title
+        let title = h1.replace(/^[''"](.+?)[''"]\s*Review.*/i, '$1').trim();
+        if (title === h1) {
+            title = h1.replace(/\s*Review\s*:.*$/i, '').replace(/^[''"]|[''"]$/g, '').trim();
+        }
+
+        const body = document.body.innerText || '';
+        const head = body.slice(0, 2500);
+
+        // Rating widget / meta
+        let ratingText = '';
+        const ratingEl = document.querySelector(
+            '[class*="rating"], [class*="score"], .post-rating, meta[itemprop="ratingValue"]'
+        );
+        if (ratingEl) {
+            ratingText =
+                ratingEl.getAttribute('content') ||
+                ratingEl.getAttribute('data-rating') ||
+                ratingEl.textContent ||
+                '';
+        }
+
+        // Year from "Year: 2026" or similar
+        const yearM = body.match(/\bYear:\s*(20\d{2})\b/i) || head.match(/\b(20[12]\d)\b/);
+        const year = yearM ? yearM[1] : null;
+
+        const isTv = /\/tv\//.test(location.pathname);
+
+        return { title, year, head, ratingText, isTv, url: location.href };
+    });
+}
+
+async function run(page) {
+    console.log('[Slant] collecting reviews...');
+    const filmUrls = await collectFromCategory(page, FILM_CAT, MAX);
+    const tvUrls = await collectFromCategory(page, TV_CAT, Math.floor(MAX / 2));
+    const urls = [...new Set([...filmUrls, ...tvUrls])];
+    console.log(`[Slant] ${urls.length} candidate URLs (film=${filmUrls.length} tv=${tvUrls.length})`);
+
+    let merged = 0;
+    let skipped = 0;
+
+    for (const url of urls) {
+        try {
+            const raw = await scrapeReview(page, url);
+            const stars =
+                parseSlantStars(raw.ratingText) ??
+                parseSlantStars(raw.head);
+
+            if (stars == null) {
+                console.log(`[Slant] · no score: ${raw.title || url}`);
+                skipped++;
+                continue;
+            }
+
+            const score = starsOutOf4(stars);
+            const type = raw.isTv ? 'tv' : 'movie';
+            const imdbId = await resolveImdbId(raw.title, raw.year, type);
+            if (!imdbId) {
+                console.log(`[Slant] ? unresolved: ${raw.title} (${raw.year}) ${stars}/4`);
+                skipped++;
+                continue;
+            }
+
+            mergeReview(imdbId, raw.title, 'slant', {
+                stars,
+                score,
+                url: raw.url,
+                type,
+            });
+            merged++;
+            console.log(`[Slant] + ${raw.title} (${raw.year}) → ${imdbId} ${stars}/4 = ${score}`);
+            await sleep(300);
+        } catch (err) {
+            console.error(`[Slant] fail ${url}:`, err.message);
+        }
+    }
+
+    console.log(`[Slant] done. merged=${merged} skipped=${skipped}`);
+    return merged;
+}
+
+module.exports = { run };
