@@ -41,18 +41,33 @@ async function discover({ type, dateAfter, dateBefore, page = 1, genreId, minVot
 }
 
 /**
- * Fetch all pages up to maxPages, merge results.
+ * Fetch all pages up to maxPages (first page serial for total_pages, rest parallel).
  */
 async function discoverAll({ type, dateAfter, dateBefore, maxPages = 3, genreId, minVotes }) {
     const all = [];
-    for (let page = 1; page <= maxPages; page++) {
-        try {
-            const res = await discover({ type, dateAfter, dateBefore, page, genreId, minVotes });
-            all.push(...res.results);
-            if (page >= res.total_pages) break;
-        } catch (err) {
-            console.error(`TMDB discover ${type} page ${page} failed:`, err.message);
-            break;
+    let totalPages = maxPages;
+    try {
+        const first = await discover({ type, dateAfter, dateBefore, page: 1, genreId, minVotes });
+        all.push(...(first.results || []));
+        totalPages = Math.min(maxPages, first.total_pages || 1);
+    } catch (err) {
+        console.error(`TMDB discover ${type} page 1 failed:`, err.message);
+        return all;
+    }
+    if (totalPages <= 1) return all;
+
+    const pages = [];
+    for (let p = 2; p <= totalPages; p++) pages.push(p);
+    // Parallel page fetches in chunks of 5
+    const CHUNK = 5;
+    for (let i = 0; i < pages.length; i += CHUNK) {
+        const slice = pages.slice(i, i + CHUNK);
+        const settled = await Promise.allSettled(
+            slice.map((page) => discover({ type, dateAfter, dateBefore, page, genreId, minVotes }))
+        );
+        for (const s of settled) {
+            if (s.status === 'fulfilled') all.push(...(s.value.results || []));
+            else console.error(`TMDB discover ${type} failed:`, s.reason?.message || s.reason);
         }
     }
     return all;
@@ -63,7 +78,7 @@ async function discoverAll({ type, dateAfter, dateBefore, maxPages = 3, genreId,
  */
 async function enrichWithImdbIds(type, items) {
     const results = [];
-    const BATCH = 5;
+    const BATCH = Number(process.env.TMDB_ENRICH_BATCH || 12);
     for (let i = 0; i < items.length; i += BATCH) {
         const batch = items.slice(i, i + BATCH);
         const settled = await Promise.allSettled(

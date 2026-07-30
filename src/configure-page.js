@@ -200,6 +200,10 @@ select:focus, input:focus { border-color: var(--accent); }
 <div class="container">
   <h1>Fresh Finds</h1>
   <p class="subtitle">Highly-rated <strong>new</strong> movies &amp; TV ranked by a <strong>Fresh Finds Score</strong> — aggregate of the sources you enable (not IMDb). Default: all sources on, FF ≥ 70.</p>
+  <p class="subtitle" style="margin-top:-1rem;margin-bottom:1.5rem;font-size:.85rem;padding:.75rem 1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;line-height:1.45">
+    <strong>About load times:</strong> the <em>first</em> open of Movies or TV after the server wakes (or after config changes) can take <strong>30–90 seconds</strong> while we discover and score titles.
+    After that, lists are cached (~30 min) and should feel quick. Free hosting (e.g. Render) also sleeps when idle — that first wake-up is the slow one.
+  </p>
 
   <div class="card">
     <h2>Score sources</h2>

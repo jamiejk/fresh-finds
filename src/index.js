@@ -11,7 +11,7 @@ const { computeFreshFindsScore, passesFreshFilter } = require('./fresh-score');
 const { GENRE_OPTIONS, genreIdFor, matchesGenreLabel } = require('./genres');
 const { discoverAll, enrichWithImdbIds, toStremioMeta } = require('./tmdb');
 const { fetchScores } = require('./scores');
-const { cached } = require('./cache');
+const { cached, cacheHas } = require('./cache');
 const { CONFIGURE_HTML } = require('./configure-page');
 const { ensureCert } = require('./cert');
 const { filterWithStreams } = require('./streams');
@@ -184,10 +184,26 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
     // 45 days → ~7 pages (~140 titles) before score filtering.
     const maxPages = Math.min(20, Math.max(5, Math.ceil(config.daysBack / 7)));
 
+    // Full catalog result cache (after filters) — first load is cold, later ~instant
+    const catalogCacheKey = [
+        'catalog', stremioType, dateAfter, dateBefore, genreWanted || '-',
+        config.minFreshScore, config.enabledSources.join(','),
+        config.tmdbFallback ? 1 : 0, config.minVoteCount, maxPages,
+        config.requireStreams ? 1 : 0, config.requireOnline ? 1 : 0,
+        config.watchRegions.join(','),
+    ].join(':');
+
+    const t0 = Date.now();
+    const wasWarm = cacheHas(catalogCacheKey);
+
     try {
-        // Cache TMDB discovery + IMDB enrichment (1h TTL)
-                const cacheKey = `disc:${tmdbType}:${dateAfter}:${dateBefore}:${genreId}:${config.minVoteCount}:${maxPages}`;
-                let enriched = await cached(cacheKey, async () => {
+                // Cache entire filtered meta list (30 min). skip applied after.
+                const filtered = await cached(catalogCacheKey, async () => {
+                const tBuild = Date.now();
+
+                // Discovery: TMDB (+ TVMaze for series in parallel)
+                const discKey = `disc:${tmdbType}:${dateAfter}:${dateBefore}:${genreId}:${config.minVoteCount}:${maxPages}`;
+                const discPromise = cached(discKey, async () => {
                     console.log(`[TMDB] Discovering ${tmdbType} ${dateAfter}->${dateBefore} (pages=${maxPages})`);
                     const items = await discoverAll({
                         type: tmdbType,
@@ -201,51 +217,55 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                     return await enrichWithImdbIds(tmdbType, items);
                 }, 60 * 60 * 1000);
 
-                // Series: merge TVMaze premieres (IMDB-linked) not already in TMDB set
-                if (stremioType === 'series') {
-                    try {
-                        const mazeShows = await tvmaze.discoverPremieres({ dateAfter, dateBefore });
-                        const have = new Set(
-                            enriched
-                                .map((e) => e.details?.imdb_id || e.details?.external_ids?.imdb_id)
-                                .filter(Boolean)
-                        );
-                        let added = 0;
-                        for (const show of mazeShows) {
-                            if (have.has(show.imdbId)) continue;
-                            if (genreWanted && !matchesGenreLabel(show.genres || [], genreWanted)) {
-                                continue;
-                            }
-                            // Synthetic shape compatible with the score/meta loop
-                            enriched.push({
-                                source: 'tvmaze',
-                                tmdbData: {
-                                    name: show.name,
-                                    first_air_date: show.premiered,
-                                    overview: show.summary,
-                                    vote_average: 0,
-                                    vote_count: 0,
-                                    poster_path: null,
-                                },
-                                details: {
-                                    imdb_id: show.imdbId,
-                                    genres: (show.genres || []).map((g) => ({ name: g })),
-                                },
-                                tvmaze: show,
-                            });
-                            have.add(show.imdbId);
-                            added++;
-                        }
-                        if (added) console.log(`[TVMaze] merged ${added} extra series premieres`);
-                    } catch (err) {
+                const mazePromise = stremioType === 'series'
+                    ? tvmaze.discoverPremieres({ dateAfter, dateBefore }).catch((err) => {
                         console.error('[TVMaze] merge failed:', err.message);
+                        return [];
+                    })
+                    : Promise.resolve([]);
+
+                let [enriched, mazeShows] = await Promise.all([discPromise, mazePromise]);
+                // clone so we don't mutate the cached discover array
+                enriched = enriched.slice();
+
+                if (stremioType === 'series' && mazeShows.length) {
+                    const have = new Set(
+                        enriched
+                            .map((e) => e.details?.imdb_id || e.details?.external_ids?.imdb_id)
+                            .filter(Boolean)
+                    );
+                    let added = 0;
+                    for (const show of mazeShows) {
+                        if (have.has(show.imdbId)) continue;
+                        if (genreWanted && !matchesGenreLabel(show.genres || [], genreWanted)) {
+                            continue;
+                        }
+                        enriched.push({
+                            source: 'tvmaze',
+                            tmdbData: {
+                                name: show.name,
+                                first_air_date: show.premiered,
+                                overview: show.summary,
+                                vote_average: 0,
+                                vote_count: 0,
+                                poster_path: null,
+                            },
+                            details: {
+                                imdb_id: show.imdbId,
+                                genres: (show.genres || []).map((g) => ({ name: g })),
+                            },
+                            tvmaze: show,
+                        });
+                        have.add(show.imdbId);
+                        added++;
                     }
+                    if (added) console.log(`[TVMaze] merged ${added} extra series premieres`);
                 }
 
                 // Build metas with score enrichment
                 // Freshness is enforced on the title's own release date (hard gate).
                 const metas = [];
-                const BATCH = 10;
+                const BATCH = Number(process.env.SCORE_BATCH || 20);
                 let droppedOld = 0;
                 let droppedGenre = 0;
                 let droppedScore = 0;
@@ -421,13 +441,13 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                     `genre=${genreWanted || 'all'}, sources=${config.enabledSources.join('+')})`
                 );
 
-                let filtered = metas;
+                let list = metas;
                 let droppedNoStream = 0;
                 let droppedOffline = 0;
 
                 // Digital / online availability (TMDB watch providers — any service type)
-                if (filtered.length > 0) {
-                    const withTmdb = filtered.filter((m) => m._tmdbId);
+                if (list.length > 0) {
+                    const withTmdb = list.filter((m) => m._tmdbId);
                     if (withTmdb.length) {
                         try {
                             const watchMap = await getWatchProvidersBatch(
@@ -435,11 +455,10 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                                 withTmdb.map((m) => m._tmdbId),
                                 config.watchRegions
                             );
-                            for (const m of filtered) {
+                            for (const m of list) {
                                 if (!m._tmdbId) continue;
                                 const w = watchMap.get(m._tmdbId);
                                 if (w?.available && w.summary) {
-                                    // Prepend online line into description
                                     m.description = `📺 ${w.summary}\n` + (m.description || '');
                                     m._online = true;
                                 } else {
@@ -452,33 +471,44 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                     }
 
                     if (config.requireOnline) {
-                        const before = filtered.length;
-                        filtered = filtered.filter((m) => m._online === true);
-                        droppedOffline = before - filtered.length;
-                        console.log(`[Online] ${filtered.length} kept, ${droppedOffline} not on digital services (${config.watchRegions.join('/')})`);
+                        const before = list.length;
+                        list = list.filter((m) => m._online === true);
+                        droppedOffline = before - list.length;
+                        console.log(`[Online] ${list.length} kept, ${droppedOffline} not on digital services (${config.watchRegions.join('/')})`);
                     }
                 }
 
-                if (config.requireStreams && filtered.length > 0) {
-                    console.log(`[Streams] Probing ${filtered.length} ${stremioType} titles (multi-index)...`);
+                if (config.requireStreams && list.length > 0) {
+                    console.log(`[Streams] Probing ${list.length} ${stremioType} titles (multi-index)...`);
                     const availability = await filterWithStreams(
-                        filtered.map((m) => ({ imdbId: m.id, type: stremioType }))
+                        list.map((m) => ({ imdbId: m.id, type: stremioType }))
                     );
-                    const before = filtered.length;
-                    filtered = filtered.filter((m) => availability.get(m.id));
-                    droppedNoStream = before - filtered.length;
-                    console.log(`[Streams] ${filtered.length} kept, ${droppedNoStream} dropped (no streams)`);
+                    const before = list.length;
+                    list = list.filter((m) => availability.get(m.id));
+                    droppedNoStream = before - list.length;
+                    console.log(`[Streams] ${list.length} kept, ${droppedNoStream} dropped (no streams)`);
                 }
 
-                // Strip internal fields before returning to Stremio
-                for (const m of filtered) {
+                // Strip internal fields before caching / returning
+                for (const m of list) {
                     delete m._tmdbId;
                     delete m._online;
                     delete m._ffScore;
                 }
 
+                console.log(
+                    `[Build] ${stremioType}: ${list.length} metas in ${Date.now() - tBuild}ms ` +
+                    `(droppedOld=${droppedOld}, offline=${droppedOffline}, noStream=${droppedNoStream})`
+                );
+                return list;
+                }, 30 * 60 * 1000); // 30 min catalog cache
+
                 const paged = filtered.slice(skip, skip + 50);
-                console.log(`[Done] ${stremioType}: ${paged.length} items (skip=${skip}, droppedOld=${droppedOld}, droppedOffline=${droppedOffline}, droppedNoStream=${droppedNoStream}, window=${dateAfter}..${dateBefore})`);
+                console.log(
+                    `[Done] ${stremioType}: ${paged.length} items skip=${skip} ` +
+                    `cache=${wasWarm ? 'HIT' : 'MISS'} total=${Date.now() - t0}ms ` +
+                    `window=${dateAfter}..${dateBefore}`
+                );
                 return { metas: paged };
     } catch (err) {
         console.error('Catalog error:', err.message);
@@ -551,50 +581,64 @@ if (USE_HTTPS) {
     });
 }
 
-// ── Warmup: pre-fetch both catalogs on boot so first user request is instant ─
+// ── Warmup: build default movie + series catalogs in background on boot ─
+// Must use the same maxPages / config shape as the live catalog handler.
 function warmup() {
     const defaults = resolveConfig({});
     const { dateAfter, dateBefore } = dateRange(defaults);
-    const maxPages = Math.min(10, Math.max(3, Math.ceil(defaults.daysBack / 15)));
+    const maxPages = Math.min(20, Math.max(5, Math.ceil(defaults.daysBack / 7)));
 
-    for (const tmdbType of ['movie', 'tv']) {
-        const stremioType = tmdbType === 'movie' ? 'movie' : 'series';
-        // Must match catalog handler cache key shape
-        const cacheKey = `disc:${tmdbType}:${dateAfter}:${dateBefore}::0:${maxPages}`;
+    console.log(`[Warmup] Starting background catalog warm (${dateAfter}..${dateBefore}, pages=${maxPages})`);
 
-        cached(cacheKey, async () => {
-            console.log(`[Warmup] Pre-fetching ${tmdbType} ${dateAfter}->${dateBefore}...`);
-            const items = await discoverAll({
-                type: tmdbType, dateAfter, dateBefore,
-                maxPages, minVotes: 0,
-            });
-            // Drop anything outside the window before scoring
-            const fresh = items.filter(it => isFreshEnough(it, it, dateAfter, dateBefore));
-            const enriched = await enrichWithImdbIds(tmdbType, fresh);
-
-            // Pre-fetch scores for all titles in the background
-            // (persisted to disk — subsequent requests are instant)
-            const BATCH = 10;
-            for (let i = 0; i < enriched.length; i += BATCH) {
-                await Promise.allSettled(
-                    enriched.slice(i, i + BATCH).map(async (item) => {
-                        const meta = toStremioMeta(stremioType, item.tmdbData, item.details);
-                        if (!meta) return;
-                        try {
-                            await fetchScores({
-                                imdbId: meta.id,
-                                title: meta.name,
-                                year: meta.year,
-                                type: stremioType,
-                            });
-                        } catch { /* ignore */ }
-                    })
-                );
+    // Fire catalog builds without blocking listen — uses full handler path via cache keys
+    (async () => {
+        for (const stremioType of ['movie', 'series']) {
+            try {
+                const t0 = Date.now();
+                // Invoke the same logic users hit: empty genre, default config
+                await builder.getInterface().get('catalog', {
+                    type: stremioType,
+                    id: 'fresh-finds',
+                    extra: {},
+                    config: defaults,
+                });
+                console.log(`[Warmup] ${stremioType} ready in ${Date.now() - t0}ms`);
+            } catch (err) {
+                // SDK get API may differ — fall back to discover+scores only
+                console.warn(`[Warmup] catalog API skip (${stremioType}):`, err.message);
+                try {
+                    const tmdbType = stremioType === 'series' ? 'tv' : 'movie';
+                    const discKey = `disc:${tmdbType}:${dateAfter}:${dateBefore}::0:${maxPages}`;
+                    await cached(discKey, async () => {
+                        const items = await discoverAll({
+                            type: tmdbType, dateAfter, dateBefore, maxPages, minVotes: 0,
+                        });
+                        const enriched = await enrichWithImdbIds(tmdbType, items);
+                        const BATCH = 20;
+                        for (let i = 0; i < enriched.length; i += BATCH) {
+                            await Promise.allSettled(
+                                enriched.slice(i, i + BATCH).map(async (item) => {
+                                    const meta = toStremioMeta(stremioType, item.tmdbData, item.details);
+                                    if (!meta) return;
+                                    await fetchScores({
+                                        imdbId: meta.id,
+                                        title: meta.name,
+                                        year: meta.year,
+                                        type: stremioType,
+                                    }).catch(() => {});
+                                })
+                            );
+                        }
+                        if (stremioType === 'series') {
+                            await tvmaze.discoverPremieres({ dateAfter, dateBefore }).catch(() => []);
+                        }
+                        return enriched;
+                    }, 60 * 60 * 1000);
+                    console.log(`[Warmup] ${stremioType} discover+scores done`);
+                } catch (e2) {
+                    console.error(`[Warmup] ${stremioType} failed:`, e2.message);
+                }
             }
-            console.log(`[Warmup] ${tmdbType}: ${enriched.length} titles, scores cached`);
-            return enriched;
-        }, 60 * 60 * 1000).catch(err => {
-            console.error(`[Warmup] ${tmdbType} failed:`, err.message);
-        });
-    }
+        }
+    })();
 }
