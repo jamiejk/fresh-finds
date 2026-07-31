@@ -13,9 +13,16 @@
     "scrape:slant": "node src/reviewers/run.js slant",
     "scrape:variety": "node src/reviewers/run.js variety",
     "scrape:letterboxd": "node src/reviewers/run.js letterboxd",
+    "scrape:indiewire": "node src/reviewers/run.js indiewire",
+    "scrape:ebert": "node src/reviewers/run.js ebert",
+    "scrape:paste": "node src/reviewers/run.js paste",
+    "scrape:avclub": "node src/reviewers/run.js avclub",
+    "scrape:vulture": "node src/reviewers/run.js vulture",
+    "scrape:thr": "node src/reviewers/run.js thr",
+    "scrape:new": "node src/reviewers/run.js new",
     "vision:probe": "node scripts/vision-score-probe.js",
     "measure:soft": "node scripts/measure-soft-scores.js",
-    "scrape:enrich": "node src/reviewers/run.js lwl variety ffc"
+    "scrape:enrich": "node src/reviewers/run.js lwl variety ffc indiewire ebert paste"
   },
   "engines": {
     "node": ">=18"

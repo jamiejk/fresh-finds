@@ -18,6 +18,12 @@ const WEIGHTS = {
     lwl: 1,
     slant: 1,
     variety: 1,
+    indiewire: 1,
+    ebert: 1,
+    paste: 0.95,
+    avclub: 0.95,
+    vulture: 0.9,
+    thr: 0.9,
     rtAudience: 1,
     letterboxd: 1,
     mcUser: 0.8,
@@ -67,6 +73,9 @@ function computeFreshFindsScore(scores, config) {
     if (used.lwl != null) push('lwl', used.lwl, 'critic');
     if (used.slant != null) push('slant', used.slant, 'critic');
     if (used.variety != null) push('variety', used.variety, 'critic');
+    for (const key of ['indiewire', 'ebert', 'paste', 'avclub', 'vulture', 'thr']) {
+        if (used[key] != null) push(key, used[key], 'critic');
+    }
     if (used.rtAudience != null) push('rtAudience', used.rtAudience, 'audience');
     if (used.letterboxd != null) push('letterboxd', used.letterboxd, 'audience');
     if (used.mcUser != null) push('mcUser', used.mcUser, 'audience');

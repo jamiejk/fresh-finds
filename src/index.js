@@ -84,7 +84,7 @@ const manifest = {
     ],
     config: [
         { key: 'minFreshScore', title: 'Minimum Fresh Finds Score (0-100)', type: 'number', default: '70' },
-        { key: 'enabledSources', title: 'Enabled sources (comma: rt,mc,ffc,lwl,slant,variety,letterboxd)', type: 'text', default: 'rt,mc,ffc,lwl,slant,variety,letterboxd' },
+        { key: 'enabledSources', title: 'Enabled sources (comma list)', type: 'text', default: 'rt,mc,ffc,lwl,slant,variety,indiewire,ebert,paste,avclub,vulture,thr,letterboxd' },
         { key: 'daysBack', title: 'Look Back (days)', type: 'number', default: '30' },
         { key: 'daysAhead', title: 'Look Ahead (days)', type: 'number', default: '0' },
         { key: 'requireStreams', title: 'Only show titles with streams available', type: 'checkbox', default: 'false' },
@@ -283,6 +283,8 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                                 const scores = {
                                     rt: null, mc: null, ffc: null, lwl: null,
                                     slant: null, variety: null, letterboxd: null,
+                                    indiewire: null, ebert: null, paste: null,
+                                    avclub: null, vulture: null, thr: null,
                                     bestCritic: null, bestAudience: null,
                                     imdbRating: null, tmdbScore: null,
                                 };
@@ -297,6 +299,7 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                                     if (fetched) {
                                         for (const key of [
                                             'rt', 'mc', 'ffc', 'lwl', 'slant', 'variety', 'letterboxd',
+                                            'indiewire', 'ebert', 'paste', 'avclub', 'vulture', 'thr',
                                             'sentiment', 'imdbRating', 'bestCritic', 'bestAudience',
                                         ]) {
                                             if (fetched[key] != null) scores[key] = fetched[key];
@@ -340,6 +343,8 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                                 slant: null,
                                 variety: null,
                                 letterboxd: null,
+                                indiewire: null, ebert: null, paste: null,
+                                avclub: null, vulture: null, thr: null,
                                 bestCritic: null,
                                 bestAudience: null,
                                 imdbRating: null,
@@ -361,6 +366,7 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                                     // Preserve multi-source blobs from score store + live APIs
                                     for (const key of [
                                         'rt', 'mc', 'ffc', 'lwl', 'slant', 'variety', 'letterboxd',
+                                        'indiewire', 'ebert', 'paste', 'avclub', 'vulture', 'thr',
                                         'sentiment', 'imdbRating', 'bestCritic', 'bestAudience',
                                     ]) {
                                         if (fetched[key] != null) scores[key] = fetched[key];
@@ -419,6 +425,24 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                         if (en.has('slant') && scores.slant?.score != null) parts.push(`📐 Slant: ${scores.slant.score}`);
                         if (en.has('variety') && scores.variety?.score != null) {
                             parts.push(`📰 Variety: ${scores.variety.grade || scores.variety.score}`);
+                        }
+                        if (en.has('indiewire') && scores.indiewire?.score != null) {
+                            parts.push(`🎬 IW: ${scores.indiewire.grade || scores.indiewire.score}`);
+                        }
+                        if (en.has('ebert') && scores.ebert?.score != null) {
+                            parts.push(`👍 Ebert: ${scores.ebert.score}`);
+                        }
+                        if (en.has('paste') && scores.paste?.score != null) {
+                            parts.push(`📋 Paste: ${scores.paste.score}`);
+                        }
+                        if (en.has('avclub') && scores.avclub?.score != null) {
+                            parts.push(`🥑 AV: ${scores.avclub.grade || scores.avclub.score}`);
+                        }
+                        if (en.has('vulture') && scores.vulture?.score != null) {
+                            parts.push(`🗽 Vulture: ${scores.vulture.score}`);
+                        }
+                        if (en.has('thr') && scores.thr?.score != null) {
+                            parts.push(`🎥 THR: ${scores.thr.score}`);
                         }
                         if (en.has('letterboxd') && scores.letterboxd?.score != null) {
                             parts.push(`📗 LB: ★${scores.letterboxd.avg ?? '?'}`);

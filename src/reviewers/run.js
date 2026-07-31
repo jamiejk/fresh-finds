@@ -5,14 +5,11 @@
  *
  * Usage:
  *   node src/reviewers/run.js              # all sources
- *   node src/reviewers/run.js ffc lwl      # subset
- *   node src/reviewers/run.js letterboxd
+ *   node src/reviewers/run.js ffc lwl ebert
+ *   node src/reviewers/run.js new          # only newly added outlets
  *
- * Sources: ffc | lwl | slant | variety | letterboxd | all
- *
- * HTTP-only (no browser): lwl, variety
- * Playwright (Cloudflare may need HEADLESS=false + BROWSER_USER_DATA_DIR):
- *   ffc, slant, letterboxd
+ * Core: ffc | lwl | slant | variety | letterboxd
+ * New:  indiewire | ebert | paste | avclub | vulture | thr
  */
 
 const {
@@ -26,8 +23,19 @@ const {
 
 loadDotEnv();
 
-/** Sources that need Playwright */
-const BROWSER_SOURCES = new Set(['ffc', 'slant', 'letterboxd']);
+/** Sources that benefit from Playwright (CF, vision, better HTML) */
+const BROWSER_SOURCES = new Set([
+    'ffc',
+    'slant',
+    'letterboxd',
+    'indiewire',
+    'ebert',
+    'paste',
+    'avclub',
+    'vulture',
+    'thr',
+    'variety', // vision fallback when no letter grade
+]);
 
 const SOURCES = {
     ffc: () => require('./ffc'),
@@ -35,16 +43,29 @@ const SOURCES = {
     slant: () => require('./slant'),
     variety: () => require('./variety'),
     letterboxd: () => require('./letterboxd'),
+    indiewire: () => require('./indiewire'),
+    ebert: () => require('./ebert'),
+    paste: () => require('./paste'),
+    avclub: () => require('./avclub'),
+    vulture: () => require('./vulture'),
+    thr: () => require('./thr'),
 };
+
+const NEW_SOURCES = ['indiewire', 'ebert', 'paste', 'avclub', 'vulture', 'thr'];
 
 async function main() {
     const args = process.argv.slice(2).map((a) => a.toLowerCase());
-    let list = args.length && !args.includes('all')
-        ? args.filter((a) => SOURCES[a])
-        : Object.keys(SOURCES);
+    let list;
+    if (!args.length || args.includes('all')) {
+        list = Object.keys(SOURCES);
+    } else if (args.includes('new')) {
+        list = NEW_SOURCES;
+    } else {
+        list = args.filter((a) => SOURCES[a]);
+    }
 
     if (!list.length) {
-        console.error('Unknown source. Use: ffc lwl slant variety letterboxd');
+        console.error('Unknown source. Use:', Object.keys(SOURCES).join(' | '), '| new | all');
         process.exit(1);
     }
 

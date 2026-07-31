@@ -146,7 +146,10 @@ function attachStoreExtras(result, prior, title) {
     const p = prior || {};
 
     // Preserve multi-source blobs from scrapers
-    for (const key of ['ffc', 'lwl', 'slant', 'variety', 'letterboxd', 'mc', 'sentiment']) {
+    for (const key of [
+        'ffc', 'lwl', 'slant', 'variety', 'letterboxd', 'mc', 'sentiment',
+        'indiewire', 'ebert', 'paste', 'avclub', 'vulture', 'thr',
+    ]) {
         if (p[key] && !result[key]) result[key] = p[key];
         else if (p[key] && result[key]) result[key] = { ...p[key], ...result[key] };
     }
@@ -166,7 +169,10 @@ function attachStoreExtras(result, prior, title) {
     if (!hasAnyReviewerScore(result) && title) {
         const byTitle = findReviewerByTitle(title);
         if (byTitle?.entry) {
-            for (const key of ['ffc', 'lwl', 'slant', 'variety', 'letterboxd', 'sentiment']) {
+            for (const key of [
+                'ffc', 'lwl', 'slant', 'variety', 'letterboxd', 'sentiment',
+                'indiewire', 'ebert', 'paste', 'avclub', 'vulture', 'thr',
+            ]) {
                 if (byTitle.entry[key]) result[key] = byTitle.entry[key];
             }
         }
@@ -292,6 +298,12 @@ async function fetchScores(item) {
         slant: prior.slant || null,
         variety: prior.variety || null,
         letterboxd: prior.letterboxd || null,
+        indiewire: prior.indiewire || null,
+        ebert: prior.ebert || null,
+        paste: prior.paste || null,
+        avclub: prior.avclub || null,
+        vulture: prior.vulture || null,
+        thr: prior.thr || null,
         sentiment: prior.sentiment || null,
         fetchedAt: Date.now(),
     };

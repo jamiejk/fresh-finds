@@ -123,6 +123,13 @@ function recomputeBests(entry) {
         entry.lwl?.score,
         entry.slant?.score,
         entry.variety?.score,
+        entry.indiewire?.score,
+        entry.ebert?.score,
+        entry.paste?.score,
+        entry.avclub?.score,
+        entry.vulture?.score,
+        entry.thr?.score,
+        entry.sentiment?.score,
     ].filter((s) => s != null && !Number.isNaN(Number(s))).map(Number);
 
     const audienceParts = [
@@ -138,14 +145,13 @@ function recomputeBests(entry) {
 
 function hasAnyReviewerScore(entry) {
     if (!entry) return false;
-    return (
-        entry.ffc?.score != null ||
-        entry.lwl?.score != null ||
-        entry.slant?.score != null ||
-        entry.variety?.score != null ||
-        entry.letterboxd?.score != null ||
-        entry.sentiment?.score != null
-    );
+    const keys = [
+        'ffc', 'lwl', 'slant', 'variety', 'letterboxd',
+        'indiewire', 'ebert', 'paste', 'avclub', 'vulture', 'thr',
+    ];
+    if (keys.some((k) => entry[k]?.score != null)) return true;
+    if (entry.sentiment?.score != null) return true;
+    return false;
 }
 
 module.exports = {

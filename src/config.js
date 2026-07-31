@@ -13,6 +13,12 @@ const SOURCE_DEFS = [
     { id: 'lwl', label: 'Little White Lies', role: 'critic', hint: 'Enjoyment + In Retrospect' },
     { id: 'slant', label: 'Slant Magazine', role: 'critic', hint: '4★ → 0–100' },
     { id: 'variety', label: 'Variety', role: 'critic', hint: 'Letter grade → 0–100' },
+    { id: 'indiewire', label: 'IndieWire', role: 'critic', hint: 'Letter grade / vision' },
+    { id: 'ebert', label: 'RogerEbert.com', role: 'critic', hint: '4★ scale' },
+    { id: 'paste', label: 'Paste Magazine', role: 'critic', hint: 'x/10 or grade' },
+    { id: 'avclub', label: 'AV Club', role: 'critic', hint: 'Letter grade' },
+    { id: 'vulture', label: 'Vulture', role: 'critic', hint: 'Vision / sentiment' },
+    { id: 'thr', label: 'Hollywood Reporter', role: 'critic', hint: 'Vision / sentiment' },
     { id: 'letterboxd', label: 'Letterboxd', role: 'audience', hint: 'Community ★ → 0–100' },
 ];
 
@@ -149,6 +155,12 @@ function scoresFromEnabled(scores, enabledList) {
     if (enabled.has('variety') && scores?.variety?.score != null) {
         critic.push(Number(scores.variety.score));
         used.variety = scores.variety.score;
+    }
+    for (const key of ['indiewire', 'ebert', 'paste', 'avclub', 'vulture', 'thr']) {
+        if (enabled.has(key) && scores?.[key]?.score != null) {
+            critic.push(Number(scores[key].score));
+            used[key] = scores[key].score;
+        }
     }
     if (enabled.has('letterboxd') && scores?.letterboxd?.score != null) {
         audience.push(Number(scores.letterboxd.score));

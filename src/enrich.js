@@ -167,10 +167,11 @@ function hasHardOutletScores(entry) {
     if (!entry) return false;
     if (entry.rt?.criticScore != null || entry.rt?.audienceScore != null) return true;
     if (entry.mc?.criticScore != null) return true;
-    if (entry.ffc?.score != null || entry.lwl?.score != null) return true;
-    if (entry.slant?.score != null || entry.variety?.score != null) return true;
-    if (entry.letterboxd?.score != null) return true;
-    return false;
+    const keys = [
+        'ffc', 'lwl', 'slant', 'variety', 'letterboxd',
+        'indiewire', 'ebert', 'paste', 'avclub', 'vulture', 'thr',
+    ];
+    return keys.some((k) => entry[k]?.score != null);
 }
 
 module.exports = {

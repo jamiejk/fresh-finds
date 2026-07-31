@@ -248,6 +248,36 @@ select:focus, input:focus { border-color: var(--accent); }
           <td><div class="src-name">📰 Variety</div><div class="src-hint">Letter grades when present</div></td>
           <td><span class="role-pill critic">critic</span></td>
         </tr>
+        <tr data-id="indiewire">
+          <td><input type="checkbox" class="src-toggle" data-id="indiewire" checked></td>
+          <td><div class="src-name">🎬 IndieWire</div><div class="src-hint">Letter grade · vision fallback</div></td>
+          <td><span class="role-pill critic">critic</span></td>
+        </tr>
+        <tr data-id="ebert">
+          <td><input type="checkbox" class="src-toggle" data-id="ebert" checked></td>
+          <td><div class="src-name">👍 RogerEbert.com</div><div class="src-hint">4★ scale</div></td>
+          <td><span class="role-pill critic">critic</span></td>
+        </tr>
+        <tr data-id="paste">
+          <td><input type="checkbox" class="src-toggle" data-id="paste" checked></td>
+          <td><div class="src-name">📋 Paste</div><div class="src-hint">x/10 or grade</div></td>
+          <td><span class="role-pill critic">critic</span></td>
+        </tr>
+        <tr data-id="avclub">
+          <td><input type="checkbox" class="src-toggle" data-id="avclub" checked></td>
+          <td><div class="src-name">🥑 AV Club</div><div class="src-hint">Letter grade</div></td>
+          <td><span class="role-pill critic">critic</span></td>
+        </tr>
+        <tr data-id="vulture">
+          <td><input type="checkbox" class="src-toggle" data-id="vulture" checked></td>
+          <td><div class="src-name">🗽 Vulture</div><div class="src-hint">Vision / sentiment</div></td>
+          <td><span class="role-pill critic">critic</span></td>
+        </tr>
+        <tr data-id="thr">
+          <td><input type="checkbox" class="src-toggle" data-id="thr" checked></td>
+          <td><div class="src-name">🎥 Hollywood Reporter</div><div class="src-hint">Vision / sentiment</div></td>
+          <td><span class="role-pill critic">critic</span></td>
+        </tr>
         <tr data-id="letterboxd">
           <td><input type="checkbox" class="src-toggle" data-id="letterboxd" checked></td>
           <td><div class="src-name">📗 Letterboxd</div><div class="src-hint">Community average ★</div></td>
@@ -324,8 +354,8 @@ select:focus, input:focus { border-color: var(--accent); }
 </div>
 
 <script>
-const ALL_SOURCES = ['rt','mc','ffc','lwl','slant','variety','letterboxd'];
-const CRITIC_SOURCES = ['rt','mc','ffc','lwl','slant','variety'];
+const ALL_SOURCES = ['rt','mc','ffc','lwl','slant','variety','indiewire','ebert','paste','avclub','vulture','thr','letterboxd'];
+const CRITIC_SOURCES = ['rt','mc','ffc','lwl','slant','variety','indiewire','ebert','paste','avclub','vulture','thr'];
 
 function enabledSources() {
   return ALL_SOURCES.filter(id => {
