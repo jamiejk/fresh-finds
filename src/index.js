@@ -17,6 +17,8 @@ const { ensureCert } = require('./cert');
 const { filterWithStreams } = require('./streams');
 const tvmaze = require('./tvmaze');
 const { getWatchProvidersBatch } = require('./watch-providers');
+const { ADDON_VERSION, RELEASE_NOTES, latestNote } = require('./version');
+const scoreStore = require('./score-store');
 
 const PORT = process.env.PORT || 7000;
 const USE_HTTPS = process.env.USE_HTTPS !== 'false' && !process.env.PUBLIC_BASE_URL;
@@ -56,9 +58,12 @@ function publicBaseFromReq(req) {
 
 const manifest = {
     id: 'org.jamie.freshfinds',
-    version: '1.1.0',
+    version: ADDON_VERSION,
     name: 'Fresh Finds',
-    description: 'New movies & TV ranked by Fresh Finds Score — aggregate of RT, MC, LWL, Slant, FFC, Variety, Letterboxd',
+    description:
+        `New movies & TV by Fresh Finds Score (v${ADDON_VERSION}). ` +
+        'RT · MC · LWL · Slant · FFC · Variety · IndieWire · Ebert · more. ' +
+        latestNote(),
     resources: ['catalog', 'meta'],
     types: ['movie', 'series'],
     idPrefixes: ['tt'],
@@ -588,7 +593,27 @@ app.use(getRouter(builder.getInterface()));
 // Our custom configure page (richer than the SDK's built-in one)
 app.get('/configure', (req, res) => {
     res.setHeader('Content-Type', 'text/html');
-    res.send(CONFIGURE_HTML.replace(/__BASE_URL__/g, publicBaseFromReq(req)));
+    const scoreCount = Object.keys(scoreStore.getAll() || {}).length;
+    res.send(
+        CONFIGURE_HTML
+            .replace(/__BASE_URL__/g, publicBaseFromReq(req))
+            .replace(/__ADDON_VERSION__/g, ADDON_VERSION)
+            .replace(/__RELEASE_NOTE__/g, latestNote())
+            .replace(/__SCORE_COUNT__/g, String(scoreCount))
+            .replace(/__RELEASE_NOTES_LIST__/g, RELEASE_NOTES.map((n) => `<li>${n}</li>`).join(''))
+    );
+});
+
+// Machine-readable version (for you / monitoring / “is Render up to date?”)
+app.get('/version', (_req, res) => {
+    res.json({
+        id: manifest.id,
+        version: ADDON_VERSION,
+        note: latestNote(),
+        notes: RELEASE_NOTES,
+        scoresLoaded: Object.keys(scoreStore.getAll() || {}).length,
+        storePath: scoreStore.STORE_PATH,
+    });
 });
 
 // Root redirect

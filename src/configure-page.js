@@ -198,9 +198,28 @@ select:focus, input:focus { border-color: var(--accent); }
 </head>
 <body>
 <div class="container">
-  <h1>Fresh Finds</h1>
+  <h1>Fresh Finds <span style="font-size:.95rem;color:var(--muted);font-weight:500">v__ADDON_VERSION__</span></h1>
   <p class="subtitle">Highly-rated <strong>new</strong> movies &amp; TV ranked by a <strong>Fresh Finds Score</strong> — aggregate of the sources you enable (not IMDb). Default: all sources on, FF ≥ 70.</p>
-  <p class="subtitle" style="margin-top:-1rem;margin-bottom:1.5rem;font-size:.85rem;padding:.75rem 1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;line-height:1.45">
+
+  <div class="card" style="border-color:var(--accent);padding:1rem 1.25rem;margin-bottom:1.25rem">
+    <h2 style="font-size:1rem;margin-bottom:.35rem">What’s new</h2>
+    <p style="font-size:.88rem;color:var(--text);margin-bottom:.5rem">__RELEASE_NOTE__</p>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem">
+      Score database on this server: <strong style="color:var(--ok)">__SCORE_COUNT__</strong> titles loaded.
+      Machine-readable: <a href="/version" style="color:var(--accent)">/version</a>
+    </p>
+    <details style="font-size:.8rem;color:var(--muted)">
+      <summary style="cursor:pointer;color:var(--text)">Recent versions</summary>
+      <ul style="margin:.5rem 0 0 1.1rem;line-height:1.5">__RELEASE_NOTES_LIST__</ul>
+    </details>
+    <p style="font-size:.78rem;color:var(--muted);margin-top:.75rem;line-height:1.4">
+      <strong>Do you need to reinstall?</strong> Usually <strong>no</strong> — catalogs and scores update on the server automatically.
+      Reinstall only if you want new config defaults, new source toggles, or Stremio shows an outdated addon version.
+      Tip: open this page anytime to see the live version number.
+    </p>
+  </div>
+
+  <p class="subtitle" style="margin-top:-.5rem;margin-bottom:1.5rem;font-size:.85rem;padding:.75rem 1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;line-height:1.45">
     <strong>About load times:</strong> the <em>first</em> open of Movies or TV after the server wakes (or after config changes) can take <strong>30–90 seconds</strong> while we discover and score titles.
     After that, lists are cached (~30 min) and should feel quick. Free hosting (e.g. Render) also sleeps when idle — that first wake-up is the slow one.
   </p>

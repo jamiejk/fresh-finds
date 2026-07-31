@@ -1,6 +1,6 @@
 {
   "name": "stremio-rt-mc-finder",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Stremio addon that surfaces highly-rated new movies and TV shows from Rotten Tomatoes and Metacritic",
   "main": "src/index.js",
   "scripts": {
