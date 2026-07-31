@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Runtime score mutations on server (seed is committed)
+data/scores-runtime.json
+
 # Secrets & local env
 .env
 .env.local
