@@ -4,8 +4,16 @@
  * Slant Magazine — film (+ optional TV) reviews, typically x/4 stars.
  */
 
-const { resolveImdbId, sleep, mergeReview, gotoResilient } = require('./common');
+const {
+    resolveImdbId,
+    sleep,
+    mergeReview,
+    gotoResilient,
+    visionScoreFallback,
+} = require('./common');
 const { parseSlantStars, starsOutOf4 } = require('../score-normalize');
+const { sentimentFromText, persistSentiment } = require('../enrich');
+const { extractReviewText } = require('../browser-utils');
 
 const FILM_CAT = 'https://www.slantmagazine.com/category/film/';
 const TV_CAT = 'https://www.slantmagazine.com/category/tv/';
@@ -80,33 +88,54 @@ async function run(page) {
     for (const url of urls) {
         try {
             const raw = await scrapeReview(page, url);
-            const stars =
+            let stars =
                 parseSlantStars(raw.ratingText) ??
                 parseSlantStars(raw.head);
+            let score = stars != null ? starsOutOf4(stars) : null;
+            let via = 'dom';
 
-            if (stars == null) {
+            if (score == null) {
+                const vis = await visionScoreFallback(page, `Slant review: ${raw.title || url}`);
+                if (vis?.score != null) {
+                    score = vis.score;
+                    stars = vis.stars != null ? vis.stars : stars;
+                    via = 'vision';
+                }
+            }
+
+            const textInfo = await extractReviewText(page);
+            const sent = await sentimentFromText(textInfo.text, { title: raw.title });
+            if (score == null && sent.score != null) {
+                score = sent.score;
+                via = `sentiment-${sent.via}`;
+            }
+
+            if (score == null) {
                 console.log(`[Slant] · no score: ${raw.title || url}`);
                 skipped++;
                 continue;
             }
 
-            const score = starsOutOf4(stars);
             const type = raw.isTv ? 'tv' : 'movie';
             const imdbId = await resolveImdbId(raw.title, raw.year, type);
             if (!imdbId) {
-                console.log(`[Slant] ? unresolved: ${raw.title} (${raw.year}) ${stars}/4`);
+                console.log(`[Slant] ? unresolved: ${raw.title} (${raw.year}) ${score}`);
                 skipped++;
                 continue;
             }
 
             mergeReview(imdbId, raw.title, 'slant', {
-                stars,
+                stars: stars ?? null,
                 score,
                 url: raw.url,
                 type,
+                via,
             });
+            if (sent.score != null) {
+                persistSentiment(imdbId, raw.title, { ...sent, source: 'slant' }, { url: raw.url });
+            }
             merged++;
-            console.log(`[Slant] + ${raw.title} (${raw.year}) → ${imdbId} ${stars}/4 = ${score}`);
+            console.log(`[Slant] + ${raw.title} (${raw.year}) → ${imdbId} ${score} (${via})`);
             await sleep(300);
         } catch (err) {
             console.error(`[Slant] fail ${url}:`, err.message);

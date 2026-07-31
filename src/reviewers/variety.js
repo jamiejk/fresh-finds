@@ -12,8 +12,11 @@ const {
     sleep,
     mergeReview,
     absUrl,
+    visionScoreFallback,
+    gotoResilient,
 } = require('./common');
 const { varietyLetterToScore } = require('../score-normalize');
+const { sentimentFromText, persistSentiment } = require('../enrich');
 
 const FILM = 'https://variety.com/v/film/reviews/';
 const TV = 'https://variety.com/v/tv/reviews/';
@@ -68,14 +71,27 @@ async function scrapeReview(url) {
     const year = yearM ? yearM[1] : null;
     const isTv = /\/tv\//.test(url);
 
-    return { title, year, grade, isTv, url };
+    const article =
+        $('article').text() ||
+        $('[itemprop="reviewBody"]').text() ||
+        $('.c-content').text() ||
+        text;
+    return {
+        title,
+        year,
+        grade,
+        isTv,
+        url,
+        text: String(article || text).replace(/\s+/g, ' ').trim().slice(0, 5000),
+        html,
+    };
 }
 
 /**
- * @param {import('playwright').Page} [_page]
+ * @param {import('playwright').Page} [page]
  */
-async function run(_page) {
-    console.log('[Variety] collecting reviews (HTTP)...');
+async function run(page) {
+    console.log('[Variety] collecting reviews (HTTP + sentiment/vision fallback)...');
     const film = await collectFrom(FILM, MAX);
     const tv = await collectFrom(TV, Math.floor(MAX / 2));
     const urls = [...new Set([...film, ...tv])];
@@ -84,44 +100,84 @@ async function run(_page) {
     let merged = 0;
     let noGrade = 0;
     let skipped = 0;
+    let sentimentFills = 0;
+    let visionFills = 0;
 
     for (const url of urls) {
         try {
             const raw = await scrapeReview(url);
-            if (!raw.grade) {
-                console.log(`[Variety] · no letter grade: ${raw.title || url}`);
-                noGrade++;
-                continue;
+            let score = raw.grade ? varietyLetterToScore(raw.grade) : null;
+            let via = raw.grade ? 'dom' : null;
+            let grade = raw.grade;
+
+            // Text sentiment from article body
+            const sent = await sentimentFromText(raw.text, { title: raw.title });
+
+            // Vision if still no grade and we have a browser page
+            if (score == null && page) {
+                try {
+                    await gotoResilient(page, url, { waitMs: 800 });
+                    const vis = await visionScoreFallback(
+                        page,
+                        `Variety review: ${raw.title || url}`
+                    );
+                    if (vis?.score != null) {
+                        score = vis.score;
+                        via = 'vision';
+                        visionFills++;
+                        if (vis.letterGrade) grade = vis.letterGrade;
+                    }
+                } catch (e) {
+                    /* CF etc. */
+                }
             }
-            const score = varietyLetterToScore(raw.grade);
+
+            if (score == null && sent.score != null) {
+                score = sent.score;
+                via = `sentiment-${sent.via}`;
+                sentimentFills++;
+            }
+
             if (score == null) {
-                skipped++;
+                console.log(`[Variety] · no score/sentiment: ${raw.title || url}`);
+                noGrade++;
                 continue;
             }
 
             const type = raw.isTv ? 'tv' : 'movie';
             const imdbId = await resolveImdbId(raw.title, raw.year, type);
             if (!imdbId) {
-                console.log(`[Variety] ? unresolved: ${raw.title} (${raw.year}) ${raw.grade}`);
+                console.log(`[Variety] ? unresolved: ${raw.title} (${raw.year})`);
                 skipped++;
                 continue;
             }
 
             mergeReview(imdbId, raw.title, 'variety', {
-                grade: raw.grade,
+                grade: grade || null,
                 score,
                 url: raw.url,
                 type,
+                via,
             });
+            if (sent.score != null) {
+                persistSentiment(imdbId, raw.title, { ...sent, source: 'variety' }, { url: raw.url });
+            }
             merged++;
-            console.log(`[Variety] + ${raw.title} (${raw.year}) → ${imdbId} ${raw.grade} = ${score}`);
+            console.log(
+                `[Variety] + ${raw.title} (${raw.year}) → ${imdbId} ${score}` +
+                    (grade ? ` ${grade}` : '') +
+                    ` (${via})`
+            );
             await sleep(250);
         } catch (err) {
             console.error(`[Variety] fail ${url}:`, err.message);
         }
     }
 
-    console.log(`[Variety] done. merged=${merged} noGrade=${noGrade} skipped=${skipped}`);
+    console.log(
+        `[Variety] done. merged=${merged} noGrade=${noGrade} skipped=${skipped} ` +
+            `sentimentFills=${sentimentFills} visionFills=${visionFills}`
+    );
     return merged;
 }
 

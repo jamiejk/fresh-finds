@@ -12,7 +12,10 @@
     "scrape:lwl": "node src/reviewers/run.js lwl",
     "scrape:slant": "node src/reviewers/run.js slant",
     "scrape:variety": "node src/reviewers/run.js variety",
-    "scrape:letterboxd": "node src/reviewers/run.js letterboxd"
+    "scrape:letterboxd": "node src/reviewers/run.js letterboxd",
+    "vision:probe": "node scripts/vision-score-probe.js",
+    "measure:soft": "node scripts/measure-soft-scores.js",
+    "scrape:enrich": "node src/reviewers/run.js lwl variety ffc"
   },
   "engines": {
     "node": ">=18"

@@ -292,11 +292,12 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                                         title: meta.name,
                                         year: meta.year,
                                         type: 'series',
+                                        overview: show.summary || '',
                                     });
                                     if (fetched) {
                                         for (const key of [
                                             'rt', 'mc', 'ffc', 'lwl', 'slant', 'variety', 'letterboxd',
-                                            'imdbRating', 'bestCritic', 'bestAudience',
+                                            'sentiment', 'imdbRating', 'bestCritic', 'bestAudience',
                                         ]) {
                                             if (fetched[key] != null) scores[key] = fetched[key];
                                         }
@@ -351,12 +352,16 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                                     title: meta.name,
                                     year: meta.year,
                                     type: stremioType,
+                                    overview:
+                                        item.tmdbData?.overview ||
+                                        item.details?.overview ||
+                                        '',
                                 });
                                 if (fetched) {
                                     // Preserve multi-source blobs from score store + live APIs
                                     for (const key of [
                                         'rt', 'mc', 'ffc', 'lwl', 'slant', 'variety', 'letterboxd',
-                                        'imdbRating', 'bestCritic', 'bestAudience',
+                                        'sentiment', 'imdbRating', 'bestCritic', 'bestAudience',
                                     ]) {
                                         if (fetched[key] != null) scores[key] = fetched[key];
                                     }
@@ -396,7 +401,12 @@ builder.defineCatalogHandler(async ({ type, id, extra, config: userConfig }) => 
                         const parts = [];
                         if (ff.score != null) {
                             parts.push(`✨ Fresh Finds: ${ff.score}`);
-                            if (ff.usedTmdb) parts.push('(TMDB fallback)');
+                            if (ff.usedSentiment && ff.usedTmdb) parts.push('(sentiment+TMDB)');
+                            else if (ff.usedSentiment) parts.push('(sentiment)');
+                            else if (ff.usedTmdb) parts.push('(TMDB fallback)');
+                        }
+                        if (scores.sentiment?.label && scores.sentiment.label !== 'unknown') {
+                            parts.push(`💬 ${scores.sentiment.label}`);
                         }
                         parts.push(`📅 ${releaseDate || meta.year || '?'}`);
                         // Breakdown of outlets that fed the aggregate

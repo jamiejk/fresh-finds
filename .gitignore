@@ -25,3 +25,4 @@ Thumbs.db
 .fresh-finds-certs/
 .cache/
 coverage/
+.vision-debug/

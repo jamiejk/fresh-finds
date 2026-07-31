@@ -143,7 +143,8 @@ function hasAnyReviewerScore(entry) {
         entry.lwl?.score != null ||
         entry.slant?.score != null ||
         entry.variety?.score != null ||
-        entry.letterboxd?.score != null
+        entry.letterboxd?.score != null ||
+        entry.sentiment?.score != null
     );
 }
 

@@ -14,6 +14,10 @@ const axios = require('axios');
 const scoreStore = require('./score-store');
 const { cached } = require('./cache');
 const { recomputeBests, hasAnyReviewerScore } = require('./score-normalize');
+const {
+    softSentimentForNewTitle,
+    hasHardOutletScores,
+} = require('./enrich');
 
 const RT_API_BASE = process.env.RT_API_BASE_URL || 'http://localhost:8001';
 const RT_API_KEY = process.env.RT_API_KEY || 'rt_local_dev_key';
@@ -29,6 +33,7 @@ function hasUsefulScores(entry) {
     if (entry.mc?.criticScore != null || entry.mc?.userScore != null) return true;
     if (entry.imdbRating) return true;
     if (hasAnyReviewerScore(entry)) return true;
+    if (entry.sentiment?.score != null) return true;
     return false;
 }
 
@@ -123,6 +128,7 @@ async function fetchFromOMDb(imdbId) {
                 imdbRating: data.imdbRating && data.imdbRating !== 'N/A' ? data.imdbRating : null,
                 title: data.Title || null,
                 type: data.Type || null,
+                plot: data.Plot && data.Plot !== 'N/A' ? data.Plot : null,
             };
         } catch (err) {
             console.error(`[OMDb] ${imdbId}: ${err.message}`);
@@ -140,7 +146,7 @@ function attachStoreExtras(result, prior, title) {
     const p = prior || {};
 
     // Preserve multi-source blobs from scrapers
-    for (const key of ['ffc', 'lwl', 'slant', 'variety', 'letterboxd', 'mc']) {
+    for (const key of ['ffc', 'lwl', 'slant', 'variety', 'letterboxd', 'mc', 'sentiment']) {
         if (p[key] && !result[key]) result[key] = p[key];
         else if (p[key] && result[key]) result[key] = { ...p[key], ...result[key] };
     }
@@ -160,13 +166,45 @@ function attachStoreExtras(result, prior, title) {
     if (!hasAnyReviewerScore(result) && title) {
         const byTitle = findReviewerByTitle(title);
         if (byTitle?.entry) {
-            for (const key of ['ffc', 'lwl', 'slant', 'variety', 'letterboxd']) {
+            for (const key of ['ffc', 'lwl', 'slant', 'variety', 'letterboxd', 'sentiment']) {
                 if (byTitle.entry[key]) result[key] = byTitle.entry[key];
             }
         }
     }
 
     recomputeBests(result);
+    return result;
+}
+
+/**
+ * Ensure soft sentiment exists for new/unscored titles (overview text).
+ */
+async function ensureSoftSentiment(result, item) {
+    if (!result || hasHardOutletScores(result)) return result;
+    if (result.sentiment?.score != null) return result;
+
+    const overview = item.overview || item.plot || '';
+    if (!overview || overview.length < 40) return result;
+
+    try {
+        const sent = await softSentimentForNewTitle({
+            title: item.title || result.title,
+            year: item.year,
+            overview,
+            imdbId: item.imdbId,
+        });
+        if (sent?.score != null) {
+            result.sentiment = sent;
+            if (item.imdbId) {
+                scoreStore.merge(item.imdbId, {
+                    title: item.title || result.title,
+                    sentiment: sent,
+                });
+            }
+        }
+    } catch (err) {
+        console.error('[scores] soft sentiment:', err.message);
+    }
     return result;
 }
 
@@ -185,7 +223,8 @@ async function fetchScores(item) {
             age > AUDIENCE_TTL;
 
         if (!needsAudienceRefresh) {
-            const enriched = attachStoreExtras({ ...storedUseful }, storedUseful, item.title);
+            let enriched = attachStoreExtras({ ...storedUseful }, storedUseful, item.title);
+            enriched = await ensureSoftSentiment(enriched, item);
             // Persist title-based fills if any
             if (JSON.stringify(enriched) !== JSON.stringify(storedUseful)) {
                 scoreStore.set(item.imdbId, enriched);
@@ -197,8 +236,15 @@ async function fetchScores(item) {
     }
 
     const recentEmpty = scoreStore.get(item.imdbId, EMPTY_TTL);
-    if (recentEmpty && !hasUsefulScores(recentEmpty)) {
-        const filled = attachStoreExtras({ ...recentEmpty }, recentEmpty, item.title);
+    if (recentEmpty && hasUsefulScores(recentEmpty) === false) {
+        let filled = attachStoreExtras({ ...recentEmpty }, recentEmpty, item.title);
+        filled = await ensureSoftSentiment(filled, item);
+        if (hasUsefulScores(filled)) {
+            scoreStore.set(item.imdbId, filled);
+            return filled;
+        }
+        // Still try soft sentiment even on empty cache
+        filled = await ensureSoftSentiment(filled || { ...recentEmpty }, item);
         if (hasUsefulScores(filled)) {
             scoreStore.set(item.imdbId, filled);
             return filled;
@@ -246,10 +292,16 @@ async function fetchScores(item) {
         slant: prior.slant || null,
         variety: prior.variety || null,
         letterboxd: prior.letterboxd || null,
+        sentiment: prior.sentiment || null,
         fetchedAt: Date.now(),
     };
 
     result = attachStoreExtras(result, prior, item.title);
+    result = await ensureSoftSentiment(result, {
+        ...item,
+        overview: item.overview || item.plot || omdb?.plot,
+        title: result.title || item.title,
+    });
     recomputeBests(result);
     scoreStore.set(item.imdbId, result);
     return result;

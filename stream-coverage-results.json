@@ -1,0 +1,1295 @@
+[
+  {
+    "imdbId": "tt28638842",
+    "name": "Borderline",
+    "type": "movie",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": true,
+    "streamCount": 4,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "thepiratebay-plus.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt34477910",
+    "name": "Descendants: Wicked Wonderland",
+    "type": "movie",
+    "ff": 76,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 76,
+    "streamAvailable": true,
+    "streamCount": 81,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov",
+      "thepiratebay-plus.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt37042085",
+    "name": "Elize: Shadows of a Woman",
+    "type": "movie",
+    "ff": 72,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 72,
+    "streamAvailable": true,
+    "streamCount": 32,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov",
+      "thepiratebay-plus.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt5256640",
+    "name": "Lenin",
+    "type": "movie",
+    "ff": 77,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 77,
+    "streamAvailable": true,
+    "streamCount": 1,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt35723557",
+    "name": "Idhayam Murali",
+    "type": "movie",
+    "ff": 77,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 77,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt43140642",
+    "name": "Simpsley",
+    "type": "movie",
+    "ff": 79,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 79,
+    "streamAvailable": true,
+    "streamCount": 4,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt43515101",
+    "name": "All Wishes Come True!",
+    "type": "movie",
+    "ff": 83,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 83,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt28089784",
+    "name": "Satluj",
+    "type": "movie",
+    "ff": 76,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 76,
+    "streamAvailable": true,
+    "streamCount": 6,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt37544379",
+    "name": "Kingdom 5: The Clash of Souls",
+    "type": "movie",
+    "ff": 80,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 80,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt43595399",
+    "name": "Shipwrecked: Nightmare at Sea",
+    "type": "movie",
+    "ff": 73,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 73,
+    "streamAvailable": true,
+    "streamCount": 8,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "thepiratebay-plus.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt43660866",
+    "name": "My Grandfather Charles Manson",
+    "type": "movie",
+    "ff": 74,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 74,
+    "streamAvailable": true,
+    "streamCount": 5,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt38890293",
+    "name": "Water Park Shark",
+    "type": "movie",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": true,
+    "streamCount": 5,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt43252740",
+    "name": "AEW Redemption 2026",
+    "type": "movie",
+    "ff": 79,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 79,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt35721003",
+    "name": "Kill Trip",
+    "type": "movie",
+    "ff": 75,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 75,
+    "streamAvailable": true,
+    "streamCount": 5,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt37846373",
+    "name": "Comédie-Française",
+    "type": "movie",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt34890565",
+    "name": "Haunted Heist",
+    "type": "movie",
+    "ff": 95,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 95,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt42674080",
+    "name": "Semente",
+    "type": "movie",
+    "ff": 100,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 100,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39398878",
+    "name": "Miguel Ángel Blanco: The 48 Hours That Changed Spain",
+    "type": "movie",
+    "ff": 76,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 76,
+    "streamAvailable": true,
+    "streamCount": 7,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt22084616",
+    "name": "Spider-Man: Brand New Day",
+    "type": "movie",
+    "ff": 77,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 80,
+    "streamAvailable": true,
+    "streamCount": 3,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "thepiratebay-plus.strem.fun"
+    ],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt33764258",
+    "name": "The Odyssey",
+    "type": "movie",
+    "ff": 92,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 79,
+    "streamAvailable": true,
+    "streamCount": 6,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov",
+      "thepiratebay-plus.strem.fun"
+    ],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt36619926",
+    "name": "Heartstopper Forever",
+    "type": "movie",
+    "ff": 82,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 73,
+    "streamAvailable": true,
+    "streamCount": 42,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov"
+    ],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt27369017",
+    "name": "Hope",
+    "type": "movie",
+    "ff": 73,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 79,
+    "streamAvailable": true,
+    "streamCount": 1,
+    "streamSources": [
+      "thepiratebay-plus.strem.fun"
+    ],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt32332915",
+    "name": "I Want Your Sex",
+    "type": "movie",
+    "ff": 77,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 68,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt34383465",
+    "name": "Nightborn",
+    "type": "movie",
+    "ff": 77,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 68,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt41605854",
+    "name": "The Odyssey",
+    "type": "movie",
+    "ff": 89,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 55,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt37443650",
+    "name": "Overdo",
+    "type": "series",
+    "ff": 74,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 74,
+    "streamAvailable": true,
+    "streamCount": 1,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt35495063",
+    "name": "Elite Force",
+    "type": "series",
+    "ff": 73,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 73,
+    "streamAvailable": true,
+    "streamCount": 25,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov",
+      "thepiratebay-plus.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt36204806",
+    "name": "Blossoms of Power",
+    "type": "series",
+    "ff": 80,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 80,
+    "streamAvailable": true,
+    "streamCount": 2,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt28077038",
+    "name": "Pritam and Pedro",
+    "type": "series",
+    "ff": 84,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 84,
+    "streamAvailable": true,
+    "streamCount": 5,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39551330",
+    "name": "Chainsmoker Cat",
+    "type": "series",
+    "ff": 83,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 83,
+    "streamAvailable": true,
+    "streamCount": 26,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39028251",
+    "name": "Dream to You",
+    "type": "series",
+    "ff": 79,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 79,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt40247521",
+    "name": "Spooky in Love",
+    "type": "series",
+    "ff": 88,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 88,
+    "streamAvailable": true,
+    "streamCount": 11,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt41515375",
+    "name": "Soy Luna: Let's Roll Again",
+    "type": "series",
+    "ff": 73,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 73,
+    "streamAvailable": true,
+    "streamCount": 4,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt36979936",
+    "name": "Love For You",
+    "type": "series",
+    "ff": 88,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 88,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt32869308",
+    "name": "Tomb Raider King",
+    "type": "series",
+    "ff": 86,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 86,
+    "streamAvailable": true,
+    "streamCount": 20,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39390494",
+    "name": "My Daughter's Father",
+    "type": "series",
+    "ff": 90,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 90,
+    "streamAvailable": true,
+    "streamCount": 1,
+    "streamSources": [
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt37532893",
+    "name": "BLACK TORCH",
+    "type": "series",
+    "ff": 85,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 85,
+    "streamAvailable": true,
+    "streamCount": 2,
+    "streamSources": [
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt36517689",
+    "name": "THE GHOST IN THE SHELL",
+    "type": "series",
+    "ff": 85,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 85,
+    "streamAvailable": true,
+    "streamCount": 2,
+    "streamSources": [
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt33334216",
+    "name": "The Exiled Heavy Knight Knows How to Game the System",
+    "type": "series",
+    "ff": 83,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 83,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt37614297",
+    "name": "Smoking Behind the Supermarket with You",
+    "type": "series",
+    "ff": 92,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 92,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt43357366",
+    "name": "The Apartment Job",
+    "type": "series",
+    "ff": 85,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 85,
+    "streamAvailable": true,
+    "streamCount": 1,
+    "streamSources": [
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt41278600",
+    "name": "Rich Girl Caretaker: I'm Secretly the Caregiver of the Most Popular Girl in This Rich Kid School",
+    "type": "series",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt43321335",
+    "name": "Bittersweet Love",
+    "type": "series",
+    "ff": 100,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 100,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt38939446",
+    "name": "Sparks of Tomorrow",
+    "type": "series",
+    "ff": 88,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 88,
+    "streamAvailable": true,
+    "streamCount": 16,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt41293157",
+    "name": "Though I Am an Inept Villainess",
+    "type": "series",
+    "ff": 77,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 77,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt36495086",
+    "name": "The Map of Longing",
+    "type": "series",
+    "ff": 78,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 78,
+    "streamAvailable": true,
+    "streamCount": 4,
+    "streamSources": [
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39113208",
+    "name": "The Ogre's Bride",
+    "type": "series",
+    "ff": 96,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 96,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39393581",
+    "name": "The Husband",
+    "type": "series",
+    "ff": 71,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 71,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39444616",
+    "name": "Class Crush Crisis",
+    "type": "series",
+    "ff": 85,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 85,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt42969298",
+    "name": "KAMUI: He's Behind You",
+    "type": "series",
+    "ff": 90,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 90,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt38066800",
+    "name": "Someone, Someday",
+    "type": "series",
+    "ff": 100,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 100,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt33083249",
+    "name": "Human Vapor",
+    "type": "series",
+    "ff": 75,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 75,
+    "streamAvailable": true,
+    "streamCount": 4,
+    "streamSources": [
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt43640818",
+    "name": "Final Project",
+    "type": "series",
+    "ff": 92,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 92,
+    "streamAvailable": true,
+    "streamCount": 2,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt36056731",
+    "name": "I Want to Love You Till Your Dying Day",
+    "type": "series",
+    "ff": 92,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 92,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39311004",
+    "name": "Magical Girl Lyrical NANOHA EXCEEDS Gun Blaze Vengeance",
+    "type": "series",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt43440117",
+    "name": "Love in Sync",
+    "type": "series",
+    "ff": 100,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 100,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt32862795",
+    "name": "The Insipid Prince's Furtive Grab for the Throne",
+    "type": "series",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": true,
+    "streamCount": 6,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39281887",
+    "name": "Jaadugar: A Witch in Mongolia",
+    "type": "series",
+    "ff": 82,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 82,
+    "streamAvailable": true,
+    "streamCount": 23,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39246964",
+    "name": "KAIJU GIRL CARAMELISE",
+    "type": "series",
+    "ff": 90,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 90,
+    "streamAvailable": true,
+    "streamCount": 17,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt38607962",
+    "name": "Ágata y Lola",
+    "type": "series",
+    "ff": 88,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 88,
+    "streamAvailable": true,
+    "streamCount": 7,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt38049145",
+    "name": "Goodbye, Lara",
+    "type": "series",
+    "ff": 90,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 90,
+    "streamAvailable": true,
+    "streamCount": 11,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt36742917",
+    "name": "I'm Not Afraid",
+    "type": "series",
+    "ff": 88,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 88,
+    "streamAvailable": true,
+    "streamCount": 14,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt40856520",
+    "name": "Adarsh Baal Vidyalaya",
+    "type": "series",
+    "ff": 80,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 80,
+    "streamAvailable": true,
+    "streamCount": 3,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt35046956",
+    "name": "Wind-Born Warriors",
+    "type": "series",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt37937929",
+    "name": "Royal Betrothal",
+    "type": "series",
+    "ff": 95,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 95,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt36596650",
+    "name": "Road to Success",
+    "type": "series",
+    "ff": 80,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 80,
+    "streamAvailable": true,
+    "streamCount": 3,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt41278592",
+    "name": "Red River",
+    "type": "series",
+    "ff": 83,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 83,
+    "streamAvailable": true,
+    "streamCount": 7,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt36290385",
+    "name": "Draw This, Then Die!",
+    "type": "series",
+    "ff": 80,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 80,
+    "streamAvailable": true,
+    "streamCount": 12,
+    "streamSources": [
+      "torrentio.strem.fun"
+    ],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39195667",
+    "name": "Dara-san of Reiwa",
+    "type": "series",
+    "ff": 80,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 80,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt41276835",
+    "name": "Heroine? Saint? No, I'm an All-Works Maid (and Proud of It)!",
+    "type": "series",
+    "ff": 93,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 93,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt37674481",
+    "name": "My Stepmother and Stepsisters Aren't Wicked",
+    "type": "series",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39046052",
+    "name": "Mr.Kill",
+    "type": "series",
+    "ff": 80,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 80,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt39551287",
+    "name": "A Livid Lady's Guide to Getting Even: How I Crushed My Homeland with My Mighty Grimoires",
+    "type": "series",
+    "ff": 80,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 80,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt41279522",
+    "name": "The World Is Dancing",
+    "type": "series",
+    "ff": 80,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 80,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt38267477",
+    "name": "BanG Dream! YUME∞MITA",
+    "type": "series",
+    "ff": 80,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 80,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt21806310",
+    "name": "Breaking Bear",
+    "type": "series",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt41278615",
+    "name": "Oh Boy, Was I Wrong About Her",
+    "type": "series",
+    "ff": 80,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 80,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt36118534",
+    "name": "Cold",
+    "type": "series",
+    "ff": 82,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 82,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt41095208",
+    "name": "The Forsaken Saintess and Her Foodie Road Trip in Another World",
+    "type": "series",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt43609776",
+    "name": "Crowned in a Hundred Days",
+    "type": "series",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt37015024",
+    "name": "Young Ladies Don't Play Fighting Games",
+    "type": "series",
+    "ff": 77,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 77,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt41278620",
+    "name": "The Cat and the Dragon",
+    "type": "series",
+    "ff": 86,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 86,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt43351182",
+    "name": "GTO (2026)",
+    "type": "series",
+    "ff": 70,
+    "usedTmdb": true,
+    "hasOutlet": false,
+    "tmdbScore": 70,
+    "streamAvailable": false,
+    "streamCount": 0,
+    "streamSources": [],
+    "group": "no_outlet"
+  },
+  {
+    "imdbId": "tt34866681",
+    "name": "Lucky",
+    "type": "series",
+    "ff": 72,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 72,
+    "streamAvailable": true,
+    "streamCount": 49,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov",
+      "thepiratebay-plus.strem.fun"
+    ],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt36303968",
+    "name": "Furious",
+    "type": "series",
+    "ff": 90,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 66,
+    "streamAvailable": true,
+    "streamCount": 28,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov",
+      "thepiratebay-plus.strem.fun"
+    ],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt27497393",
+    "name": "Stuart Fails to Save the Universe",
+    "type": "series",
+    "ff": 72,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 92,
+    "streamAvailable": true,
+    "streamCount": 25,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov"
+    ],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt35051401",
+    "name": "The East Palace",
+    "type": "series",
+    "ff": 78,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 79,
+    "streamAvailable": true,
+    "streamCount": 27,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov"
+    ],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt30494226",
+    "name": "Ride or Die",
+    "type": "series",
+    "ff": 84,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 61,
+    "streamAvailable": true,
+    "streamCount": 46,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov",
+      "thepiratebay-plus.strem.fun"
+    ],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt37692332",
+    "name": "President Curtis",
+    "type": "series",
+    "ff": 83,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 54,
+    "streamAvailable": true,
+    "streamCount": 13,
+    "streamSources": [
+      "torrentio.strem.fun",
+      "peerflix.mov"
+    ],
+    "group": "has_outlet"
+  },
+  {
+    "imdbId": "tt2431250",
+    "name": "Little House on the Prairie",
+    "type": "series",
+    "ff": 73,
+    "usedTmdb": false,
+    "hasOutlet": true,
+    "tmdbScore": 65,
+    "streamAvailable": true,
+    "streamCount": 4,
+    "streamSources": [
+      "peerflix.mov"
+    ],
+    "group": "has_outlet"
+  }
+]

@@ -160,10 +160,17 @@ function scoresFromEnabled(scores, enabledList) {
         used.mcUser = scores.mc.userScore;
     }
 
+    // Soft signals (vision/sentiment) — used only when hard outlets are empty
+    if (scores?.sentiment?.score != null) {
+        used.sentiment = Number(scores.sentiment.score);
+    }
+    // Outlet stored with via:vision still counts above via score fields
+
     return {
         bestCritic: critic.length ? Math.max(...critic) : null,
         bestAudience: audience.length ? Math.max(...audience) : null,
         used,
+        hasHardOutlets: critic.length > 0 || audience.length > 0,
     };
 }
 

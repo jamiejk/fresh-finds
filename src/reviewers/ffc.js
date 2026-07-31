@@ -10,8 +10,11 @@ const {
     sleep,
     mergeReview,
     gotoResilient,
+    visionScoreFallback,
 } = require('./common');
 const { parseFfcStars, starsOutOf4 } = require('../score-normalize');
+const { sentimentFromText, persistSentiment } = require('../enrich');
+const { extractReviewText } = require('../browser-utils');
 
 const HOME = 'https://filmfreakcentral.net/';
 const MAX_LIST = Number(process.env.FFC_MAX || 40);
@@ -66,28 +69,52 @@ async function run(page) {
             const year = yearMatch ? yearMatch[1] : null;
             const title = raw.titleRaw.replace(/\s*\(\d{4}\)\s*$/, '').trim();
 
-            const stars = parseFfcStars(raw.head);
-            if (stars == null) {
+            let stars = parseFfcStars(raw.head);
+            let score = stars != null ? starsOutOf4(stars) : null;
+            let via = 'dom';
+
+            if (score == null) {
+                const vis = await visionScoreFallback(page, `Film Freak Central review: ${title || url}`);
+                if (vis?.score != null) {
+                    score = vis.score;
+                    stars = vis.stars != null ? vis.stars : stars;
+                    via = 'vision';
+                }
+            }
+
+            const textInfo = await extractReviewText(page);
+            const sent = await sentimentFromText(textInfo.text, { title });
+
+            // No numeric score → use review-text sentiment as soft score
+            if (score == null && sent.score != null) {
+                score = sent.score;
+                via = `sentiment-${sent.via}`;
+            }
+
+            if (score == null) {
                 console.log(`[FFC] · no score: ${title || url}`);
                 skipped++;
                 continue;
             }
-            const score = starsOutOf4(stars);
             const imdbId = await resolveImdbId(title, year, 'movie');
             if (!imdbId) {
-                console.log(`[FFC] ? unresolved: ${title} (${year}) ${stars}/4`);
+                console.log(`[FFC] ? unresolved: ${title} (${year}) ${score}`);
                 skipped++;
                 continue;
             }
 
             mergeReview(imdbId, title, 'ffc', {
-                stars,
+                stars: stars ?? null,
                 score,
                 url: raw.url,
-                raw: `${stars}/4`,
+                raw: stars != null ? `${stars}/4` : `${via}:${score}`,
+                via,
             });
+            if (sent.score != null) {
+                persistSentiment(imdbId, title, { ...sent, source: 'ffc' }, { url: raw.url });
+            }
             merged++;
-            console.log(`[FFC] + ${title} (${year}) → ${imdbId} ${stars}/4 = ${score}`);
+            console.log(`[FFC] + ${title} (${year}) → ${imdbId} ${score} (${via})`);
             await sleep(250);
         } catch (err) {
             console.error(`[FFC] fail ${url}:`, err.message);

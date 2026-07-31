@@ -14,6 +14,7 @@ const {
     absUrl,
 } = require('./common');
 const { lwlFusedScore } = require('../score-normalize');
+const { sentimentFromText, persistSentiment } = require('../enrich');
 
 const REVIEWS = 'https://lwlies.com/reviews';
 const MAX = Number(process.env.LWL_MAX || 50);
@@ -89,7 +90,24 @@ async function run(_page) {
     for (const url of urls) {
         try {
             const raw = await scrapeReview(url);
-            const score = lwlFusedScore(raw.enjoyment, raw.retrospect);
+            let score = lwlFusedScore(raw.enjoyment, raw.retrospect);
+            let via = score != null ? 'dom' : null;
+
+            // Full page text for sentiment
+            let pageText = '';
+            try {
+                const html = await fetchHtml(url);
+                const $ = loadCheerio(html);
+                pageText = ($('article').text() || $('body').text() || '').replace(/\s+/g, ' ').trim();
+            } catch {
+                pageText = '';
+            }
+            const sent = await sentimentFromText(pageText, { title: raw.title });
+            if (score == null && sent.score != null) {
+                score = sent.score;
+                via = `sentiment-${sent.via}`;
+            }
+
             if (score == null) {
                 console.log(`[LWL] · no enjoyment/retrospect: ${raw.title || url}`);
                 skipped++;
@@ -111,10 +129,16 @@ async function run(_page) {
                 retrospect: raw.retrospect,
                 score,
                 url: raw.url,
+                via,
             });
+            if (sent.score != null) {
+                persistSentiment(imdbId, raw.title, { ...sent, source: 'lwl' }, { url: raw.url });
+            }
             merged++;
             console.log(
-                `[LWL] + ${raw.title} (${raw.year}) → ${imdbId} E${raw.enjoyment}+R${raw.retrospect} = ${score}`
+                `[LWL] + ${raw.title} (${raw.year}) → ${imdbId} ${score}` +
+                    (raw.enjoyment != null ? ` E${raw.enjoyment}+R${raw.retrospect}` : '') +
+                    ` (${via})`
             );
             await sleep(200);
         } catch (err) {

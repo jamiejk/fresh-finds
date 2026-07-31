@@ -1,0 +1,96 @@
+{
+  "movie": {
+    "candidates": 86,
+    "hardOnly": 7,
+    "tmdbOrHard": 25,
+    "fullWithSentiment": 32,
+    "sentimentUnlocked": 7,
+    "hardCount": 19,
+    "sentimentCount": 66,
+    "softBlendExamples": [
+      {
+        "name": "Siping",
+        "ff": 85,
+        "sent": 85,
+        "tmdb": 28,
+        "label": "positive",
+        "via": "overview-llm"
+      },
+      {
+        "name": "Euphoria: A Look Back",
+        "ff": 75,
+        "sent": 75,
+        "tmdb": 42,
+        "label": "positive",
+        "via": "overview-llm"
+      },
+      {
+        "name": "Me Before Me",
+        "ff": 85,
+        "sent": 85,
+        "tmdb": 65,
+        "label": "positive",
+        "via": "overview-llm"
+      },
+      {
+        "name": "Chiikawa the Movie: The Secret of the Mermaid Island",
+        "ff": 85,
+        "sent": 85,
+        "tmdb": 0,
+        "label": "positive",
+        "via": "overview-llm"
+      },
+      {
+        "name": "Unidentified Murder",
+        "ff": 85,
+        "sent": 85,
+        "tmdb": 63,
+        "label": "positive",
+        "via": "overview-llm"
+      }
+    ]
+  },
+  "series": {
+    "candidates": 97,
+    "hardOnly": 7,
+    "tmdbOrHard": 65,
+    "fullWithSentiment": 69,
+    "sentimentUnlocked": 4,
+    "hardCount": 12,
+    "sentimentCount": 83,
+    "softBlendExamples": [
+      {
+        "name": "From Overshadowed to Overpowered: Second Reincarnation of a Talentless Sage",
+        "ff": 75,
+        "sent": 75,
+        "tmdb": 50,
+        "label": "positive",
+        "via": "overview-llm"
+      },
+      {
+        "name": "The Idaho Murders: College Nightmare",
+        "ff": 85,
+        "sent": 85,
+        "tmdb": 58,
+        "label": "positive",
+        "via": "overview-llm"
+      },
+      {
+        "name": "Let's go KAIKIGUMI",
+        "ff": 85,
+        "sent": 85,
+        "tmdb": 0,
+        "label": "positive",
+        "via": "overview-llm"
+      },
+      {
+        "name": "The Duke's Son Claims He Won't Love Me Yet Showers Me with Adoration",
+        "ff": 85,
+        "sent": 85,
+        "tmdb": 0,
+        "label": "positive",
+        "via": "overview-llm"
+      }
+    ]
+  }
+}

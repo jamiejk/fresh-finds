@@ -201,6 +201,7 @@ async function closeBrowser(browserOrCtx) {
  * Navigate and wait out Cloudflare "Just a moment..." when possible.
  */
 async function gotoResilient(page, url, { timeout = 90000, waitMs = 2000 } = {}) {
+    const { dismissCookieBanners } = require('../browser-utils');
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout });
     const deadline = Date.now() + 35000;
     while (Date.now() < deadline) {
@@ -211,7 +212,15 @@ async function gotoResilient(page, url, { timeout = 90000, waitMs = 2000 } = {})
         if (!blocked) break;
         await page.waitForTimeout(1500);
     }
-    await page.waitForTimeout(waitMs);
+    await page.waitForTimeout(Math.min(waitMs, 1200));
+    try {
+        await dismissCookieBanners(page);
+        await page.waitForTimeout(400);
+        await dismissCookieBanners(page);
+    } catch {
+        /* non-fatal */
+    }
+    await page.waitForTimeout(Math.max(0, waitMs - 1200));
     const title = await page.title();
     if (/just a moment|attention required|security verification/i.test(title)) {
         const err = new Error(`Cloudflare blocked: ${url}`);
@@ -233,6 +242,45 @@ function mergeReview(imdbId, title, sourceKey, sourceData) {
         },
     };
     return scoreStore.merge(imdbId, patch);
+}
+
+/**
+ * Optional vision fallback when DOM extract finds no score.
+ * Requires OPENROUTER_API_KEY. Uses Gemma 4 via OpenRouter by default.
+ *
+ * @param {import('playwright').Page} page
+ * @param {string} hint
+ * @returns {Promise<{ score: number, via: 'vision', ... }|null>}
+ */
+async function visionScoreFallback(page, hint) {
+    if (process.env.VISION_SCORE_ENABLED === 'false') return null;
+    try {
+        const vision = require('../vision/openrouter');
+        if (!vision.isConfigured()) return null;
+        const minConf = Number(process.env.VISION_MIN_CONFIDENCE || 0.45);
+        const result = await vision.extractScoreFromPage(page, { hint });
+        if (result.score == null) return null;
+        if (result.confidence != null && result.confidence < minConf) {
+            console.log(`[vision] low confidence ${result.confidence} — skip`);
+            return null;
+        }
+        console.log(
+            `[vision] ${vision.modelId()} → score=${result.score} conf=${result.confidence} ` +
+                `(${result.letterGrade || result.starsOutOf4 || result.sentiment || '?'})`
+        );
+        return {
+            score: result.score,
+            via: 'vision',
+            model: result.model,
+            confidence: result.confidence,
+            letterGrade: result.letterGrade,
+            stars: result.starsOutOf4 ?? result.starsOutOf5,
+            sentiment: result.sentiment,
+        };
+    } catch (err) {
+        console.error('[vision] fallback failed:', err.response?.data?.error?.message || err.message);
+        return null;
+    }
 }
 
 /**
@@ -260,6 +308,7 @@ module.exports = {
     closeBrowser,
     gotoResilient,
     mergeReview,
+    visionScoreFallback,
     absUrl,
     scoreStore,
     BROWSER_HEADERS,

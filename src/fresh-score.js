@@ -3,15 +3,14 @@
 /**
  * Fresh Finds Score (FFS) — aggregate of enabled review sources → 0–100.
  *
- * Not a max-of (that favours the single highest outlet). Not IMDb.
- * Equal-weight mean within critic / audience buckets, then blend:
- *   75% critics + 25% audience when both exist.
- * TMDB is only a last-resort fill when no outlet has scored yet.
+ * Priority:
+ *  1. Hard outlets (RT, MC, FFC, LWL, Slant, Variety, Letterboxd)
+ *  2. Soft signals if no hard outlets: review/overview sentiment
+ *  3. TMDB vote×10 last resort (optional blend with sentiment)
  */
 
 const { scoresFromEnabled } = require('./config');
 
-/** Per-source weight when averaging within a bucket (all equal for now). */
 const WEIGHTS = {
     rtCritic: 1,
     mc: 1,
@@ -22,11 +21,11 @@ const WEIGHTS = {
     rtAudience: 1,
     letterboxd: 1,
     mcUser: 0.8,
-    tmdb: 0.5, // only if nothing else
+    sentiment: 0.7,
+    tmdb: 0.5,
 };
 
 function weightedMean(entries) {
-    // entries: [{ value, weight }]
     let num = 0;
     let den = 0;
     for (const e of entries) {
@@ -40,19 +39,12 @@ function weightedMean(entries) {
 }
 
 /**
- * @param {object} scores - store / live blobs + optional tmdbScore
- * @param {object} config - resolveConfig() result
- * @returns {{
- *   score: number|null,
- *   criticAvg: number|null,
- *   audienceAvg: number|null,
- *   parts: Array<{ id: string, value: number, bucket: string }>,
- *   usedTmdb: boolean,
- * }}
+ * @param {object} scores
+ * @param {object} config
  */
 function computeFreshFindsScore(scores, config) {
     const enabled = config?.enabledSources || [];
-    const { used } = scoresFromEnabled(scores, enabled);
+    const { used, hasHardOutlets } = scoresFromEnabled(scores, enabled);
 
     const criticEntries = [];
     const audienceEntries = [];
@@ -62,10 +54,11 @@ function computeFreshFindsScore(scores, config) {
         if (value == null || Number.isNaN(Number(value))) return;
         const v = Number(value);
         const weight = WEIGHTS[id] ?? 1;
-        const row = { id, value: v, weight, bucket };
         parts.push({ id, value: Math.round(v), bucket });
+        const row = { id, value: v, weight, bucket };
         if (bucket === 'critic') criticEntries.push(row);
-        else audienceEntries.push(row);
+        else if (bucket === 'audience') audienceEntries.push(row);
+        else if (bucket === 'soft') criticEntries.push(row); // soft counts toward critic blend
     };
 
     if (used.rtCritic != null) push('rtCritic', used.rtCritic, 'critic');
@@ -81,20 +74,46 @@ function computeFreshFindsScore(scores, config) {
     let criticAvg = weightedMean(criticEntries);
     let audienceAvg = weightedMean(audienceEntries);
     let usedTmdb = false;
+    let usedSentiment = false;
 
     const tmdbFallback = config?.tmdbFallback !== false && config?.tmdbFallback !== 'false';
-    if (criticAvg == null && audienceAvg == null && tmdbFallback) {
-        const tmdb =
-            scores?.tmdbScore != null
-                ? Number(scores.tmdbScore)
-                : scores?.tmdb?.score != null
-                    ? Number(scores.tmdb.score)
-                    : null;
-        if (tmdb != null && !Number.isNaN(tmdb) && tmdb > 0) {
-            criticAvg = tmdb;
+    const sentimentOn = process.env.SENTIMENT_IN_FF !== 'false';
+
+    const tmdbRaw =
+        scores?.tmdbScore != null
+            ? Number(scores.tmdbScore)
+            : scores?.tmdb?.score != null
+                ? Number(scores.tmdb.score)
+                : null;
+    const tmdbOk = tmdbRaw != null && !Number.isNaN(tmdbRaw) && tmdbRaw > 0;
+    const sentRaw = used.sentiment != null ? Number(used.sentiment) : null;
+    const sentOk = sentimentOn && sentRaw != null && !Number.isNaN(sentRaw);
+
+    // Soft layer only when no hard outlet scores.
+    // Use max(sentiment, TMDB) so a positive review lean can rescue a mid-TMDB
+    // title without dragging high-TMDB titles below the gate.
+    if (!hasHardOutlets) {
+        if (sentOk && tmdbFallback && tmdbOk) {
+            criticAvg = Math.max(sentRaw, tmdbRaw);
+            usedSentiment = sentRaw >= tmdbRaw;
+            usedTmdb = tmdbRaw >= sentRaw;
+            parts.push({ id: 'sentiment', value: Math.round(sentRaw), bucket: 'soft' });
+            parts.push({ id: 'tmdb', value: Math.round(tmdbRaw), bucket: 'fallback' });
+            usedSentiment = true;
             usedTmdb = true;
-            parts.push({ id: 'tmdb', value: Math.round(tmdb), bucket: 'fallback' });
+        } else if (sentOk) {
+            criticAvg = sentRaw;
+            usedSentiment = true;
+            parts.push({ id: 'sentiment', value: Math.round(sentRaw), bucket: 'soft' });
+        } else if (tmdbFallback && tmdbOk) {
+            criticAvg = tmdbRaw;
+            usedTmdb = true;
+            parts.push({ id: 'tmdb', value: Math.round(tmdbRaw), bucket: 'fallback' });
         }
+    } else if (tmdbFallback && criticAvg == null && audienceAvg == null && tmdbOk) {
+        criticAvg = tmdbRaw;
+        usedTmdb = true;
+        parts.push({ id: 'tmdb', value: Math.round(tmdbRaw), bucket: 'fallback' });
     }
 
     let score = null;
@@ -114,18 +133,15 @@ function computeFreshFindsScore(scores, config) {
         audienceAvg: audienceAvg != null ? Math.round(audienceAvg) : null,
         parts,
         usedTmdb,
+        usedSentiment,
+        hasHardOutlets: !!hasHardOutlets,
     };
 }
 
-/**
- * Primary catalogue gate on Fresh Finds Score.
- * minFreshScore of 0 disables the FFS threshold.
- */
 function passesFreshFilter(scores, config) {
     const ff = computeFreshFindsScore(scores, config);
     const min = config.minFreshScore != null ? config.minFreshScore : config.minCriticScore;
     if (!min || min <= 0) return { pass: true, ff };
-
     if (ff.score == null) return { pass: false, ff };
     return { pass: ff.score >= min, ff };
 }
